@@ -44,6 +44,8 @@ export type ManagementHoldingWritePayload = {
 };
 export function toManagementHoldingWritePayload(input: Record<string, unknown>): ManagementHoldingWritePayload;
 export function currentHoldersFromRecords(records?: Array<Partial<ManagementHoldingInputRecord>>): CurrentOwnershipHolder[];
+export function holderNotesFromRecords(records?: Array<Partial<ManagementHoldingInputRecord>>, holderKey?: string): Array<{ id: string; notes: string; effectiveDate: string; updatedAt: string }>;
+export function suggestionNotesFromRecords(suggestion: { id?: string; notes?: string; updatedAt?: string; effectiveDate?: string | null }, records?: Array<Partial<ManagementHoldingInputRecord>>): string;
 export function validateOwnershipEntry(input: {
   mode: 'existing' | 'new';
   holderName: string;

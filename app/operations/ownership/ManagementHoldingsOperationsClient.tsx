@@ -8,6 +8,7 @@ import {
   buildOwnershipSubmission,
   calculateOwnershipDifference,
   currentHoldersFromRecords,
+  holderNotesFromRecords,
   NEW_HOLDER_VALUE,
   parseShareTotal,
   signedRecordDifference,
@@ -116,6 +117,10 @@ export function ManagementHoldingsOperationsClient() {
   const entryMode = holderSelection === NEW_HOLDER_VALUE ? 'new' : 'existing';
   const currentHolders = useMemo(() => currentHoldersFromRecords(records), [records]);
   const selectedHolder = currentHolders.find(holder => holder.key === holderSelection);
+  const selectedHolderNotes = useMemo(
+    () => holderNotesFromRecords(records, selectedHolder?.key),
+    [records, selectedHolder?.key],
+  );
 
   async function loadRecords(nextTicker = activeTicker) {
     setStatus('loading');
@@ -129,6 +134,7 @@ export function ManagementHoldingsOperationsClient() {
       setRecords(nextRecords);
       setHolderSelection('');
       setLatestTotalShares('');
+      setNotes('');
       setStatus('idle');
     } catch (error) {
       setStatus('error');
@@ -261,6 +267,7 @@ export function ManagementHoldingsOperationsClient() {
                   onChange={event => {
                     setHolderSelection(event.target.value);
                     setLatestTotalShares('');
+                    setNotes('');
                     setMessage('');
                     setStatus('idle');
                   }}
@@ -284,6 +291,19 @@ export function ManagementHoldingsOperationsClient() {
                 <div><span>Holder identity</span><strong>{selectedHolder.holderName}</strong></div>
                 <div><span>Category</span><strong>{selectedHolder.category}</strong></div>
                 <div><span>Prior total shares</span><strong>{formatNumber(selectedHolder.priorTotalShares)}</strong></div>
+                {selectedHolderNotes.length > 0 && (
+                  <div className="ops-holder-notes">
+                    <strong>Previous notes</strong>
+                    <ul>
+                      {selectedHolderNotes.map((record, index) => (
+                        <li key={`${record.id}-${index}`}>
+                          {record.effectiveDate && <small>{formatDate(record.effectiveDate)}</small>}
+                          <p>{record.notes}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
             )}
             {entryMode === 'new' && (
@@ -338,7 +358,7 @@ export function ManagementHoldingsOperationsClient() {
               <p>Every user for this ticker can review this recommendation. Applying or discarding it is stored separately in that user&apos;s Internal Float data.</p>
             </div>
             <label>
-              <span>Notes</span>
+              <span>Notes for this suggestion</span>
               <textarea suppressHydrationWarning rows={3} value={notes} onChange={event => setNotes(event.target.value)} />
             </label>
             {message && <p className={`ops-form-message ${status === 'error' ? 'bad' : 'good'}`}>{message}</p>}

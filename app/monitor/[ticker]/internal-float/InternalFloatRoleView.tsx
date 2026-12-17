@@ -16,6 +16,7 @@ import {
   mergeManagementSuggestionDecisions,
 } from '@/lib/internal-float-suggestion-decisions';
 import type { ManagementHoldingInputRecord } from '@/lib/operations/data-types';
+import { suggestionNotesFromRecords } from '@/lib/operations/ownership-entry.js';
 import { normalizeTicker } from '@/lib/ticker-data';
 import { InternalFloatClient, type InsiderSuggestionSource, type InstitutionalOwnershipOverview } from './InternalFloatClient';
 import { isPublicDemoProfile } from '@/lib/public-demo';
@@ -183,7 +184,10 @@ function LiveInternalFloat({ ticker, demoMode = false }: { ticker: string; demoM
   const insiderSuggestionSources = (demoMode
     ? demoInsiderSuggestions
     : [
-        ...(payloads.current.suggestedChanges ?? []),
+        ...(payloads.current.suggestedChanges ?? []).map(row => ({
+          ...row,
+          notes: suggestionNotesFromRecords(row, payloads.managementHoldings),
+        })),
         ...payloads.managementHoldings
           .filter(row => row.showAsSuggestion)
           .map(row => ({ ...row, name: row.holderName })),

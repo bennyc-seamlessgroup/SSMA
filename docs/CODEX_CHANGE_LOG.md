@@ -4,6 +4,47 @@ This file is the persistent implementation memory for changes made by Codex.
 Read it before modifying existing portal behavior, and update it after every
 completed change.
 
+## 2026-12-17 - Show management holding notes in suggestions and holder selection
+
+- Area: User Portal -> Internal Float -> Suggested Changes; Operations Portal ->
+  Ownership Data -> holder selection.
+- API/data: Existing `GET /market-data/current?category=internal-float-current-user`
+  and `GET /manual-input/management-holdings?ticker={ticker}` responses only.
+  No API schema, request payload, or permission change.
+- Reported problem and root cause:
+  - Suggested Changes did not render the existing `notes` field. A current
+    snapshot can also omit notes present on its published source record.
+  - Ownership Data loaded management-holdings records but displayed only the
+    selected holder's identity and share total, leaving their notes hidden.
+- Intended behavior and invariants:
+  - Render non-empty notes inside each highlighted suggestion row, preserving
+    line breaks and wrapping long text. If a snapshot omits notes, use only a
+    matching pending source record with the same ID and compatible revision
+    and effective date; never borrow another suggestion's note.
+  - Show the selected holder's visible record notes read-only, newest effective
+    date first. Clear the new-suggestion note draft when the holder changes or
+    records reload, so a previous holder's draft cannot be submitted under a
+    different holder.
+  - Preserve the earlier ticker-wide suggestion versus per-user decision
+    separation, supported user-scoped `auditLog` decisions, demo isolation,
+    holder share calculations, and existing add/deduct/discard flows. Viewing
+    or selecting notes performs no write.
+- Files changed:
+  - `app/monitor/[ticker]/internal-float/InternalFloatClient.tsx`
+  - `app/monitor/[ticker]/internal-float/InternalFloatRoleView.tsx`
+  - `app/operations/ownership/ManagementHoldingsOperationsClient.tsx`
+  - `app/globals.css`
+  - `lib/operations/ownership-entry.js`
+  - `lib/operations/ownership-entry.d.ts`
+  - `lib/operations/ownership-entry.test.mjs`
+  - `docs/CODEX_CHANGE_LOG.md`
+- Verification: All nine ownership helper tests, TypeScript type-check, and
+  production build passed. The new tests cover holder filtering and ordering,
+  blank selection, and matching a missing snapshot note to its source record.
+- Remaining backend dependency / limitation: A note cannot appear if both API
+  responses omit it. Authenticated live-data browser verification still needs
+  a signed-in portal session.
+
 ## 2026-10-20 - Stop Notification Routing reads from rewriting hotkey audit fields
 
 - Area:

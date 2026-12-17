@@ -1221,6 +1221,7 @@ export function InternalFloatClient({
                       {(row.category || row.effectiveDate || row.latestEffectiveDate || row.latestFileDate || row.formType) && (
                         <small>{[row.category, row.formType, row.effectiveDate ?? row.latestEffectiveDate ?? row.latestFileDate].filter(Boolean).join(' · ')}</small>
                       )}
+                      {row.notes?.trim() && <p className="internal-float-insider-suggestion-note"><b>Note:</b> {row.notes.trim()}</p>}
                     </div>
                     <div className="internal-float-insider-suggestion-actions">
                       <button className="button primary" type="button" disabled={suggestionActionId !== null} onClick={() => openSuggestionReview(row)}>
