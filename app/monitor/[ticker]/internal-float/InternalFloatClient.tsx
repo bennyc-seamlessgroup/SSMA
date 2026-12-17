@@ -309,7 +309,7 @@ function Donut({ title, center, segments, bare = false }: { title: string; cente
   );
 }
 
-function RankedBars({ rows, total, showExtra = false }: { rows: Array<{ key?: string; label: string; value: number; extra?: string }>; total: number; showExtra?: boolean }) {
+function RankedBars({ rows, total, showExtra = false }: { rows: Array<{ key?: string; label: string; value: number; extra?: string; notes?: string }>; total: number; showExtra?: boolean }) {
   const sorted = [...rows].sort((a, b) => b.value - a.value);
   const max = Math.max(...sorted.map(row => row.value), 1);
   return (
@@ -325,6 +325,7 @@ function RankedBars({ rows, total, showExtra = false }: { rows: Array<{ key?: st
             <b>{formatNumber(row.value)}</b>
           </strong>
           {showExtra && row.extra && <em>{row.extra}</em>}
+          {row.notes?.trim() && <p className="internal-float-ranked-note"><b>Note:</b> {row.notes.trim()}</p>}
         </div>
       ))}
     </div>
@@ -1237,7 +1238,7 @@ export function InternalFloatClient({
             </div>
           </div>
         )}
-        <div className="terminal-card"><RankedBars showExtra rows={privateHoldings.map(row => ({ key: row.id, label: row.holderName, value: row.shares, extra: `${row.category} · ${row.includeInDeduction ? 'deducted from float' : 'not deducted'}` }))} total={floatBeforeInternalAdjustments} /></div>
+        <div className="terminal-card"><RankedBars showExtra rows={privateHoldings.map(row => ({ key: row.id, label: row.holderName, value: row.shares, extra: `${row.category} · ${row.includeInDeduction ? 'deducted from float' : 'not deducted'}`, notes: row.notes }))} total={floatBeforeInternalAdjustments} /></div>
       </section>
 
       <section className="terminal-section">

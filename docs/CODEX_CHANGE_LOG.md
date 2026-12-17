@@ -4,6 +4,36 @@ This file is the persistent implementation memory for changes made by Codex.
 Read it before modifying existing portal behavior, and update it after every
 completed change.
 
+## 2026-12-17 - Show saved holding notes in the Internal Float summary
+
+- Area: User Portal -> Internal Float -> Management / Strategic Holdings ->
+  saved holdings below Suggested Changes.
+- API/data: Existing user-scoped `GET/PUT
+  /manual-input/internal-float-inputs-user?ticker={ticker}` and its
+  `managementStrategicHoldings.records[].notes` field. No API or write-payload
+  change.
+- Reported problem and root cause: Suggested Changes now displayed notes, but
+  holdings already added to the user's list still showed only name, category,
+  shares, and float impact. The summary chart renderer was never passed each
+  saved holding's existing `notes` value.
+- Intended behavior and invariants:
+  - Display each saved holding's non-empty note beneath its summary row,
+    retaining line breaks and wrapping long text. Do not add an empty note line
+    for holdings without one.
+  - Preserve the earlier suggestion-note display, per-user apply/discard
+    decisions, user-scoped holding edits and saves, share calculations, row
+    order, and responsive layout. Reading a note performs no write.
+- Files changed:
+  - `app/monitor/[ticker]/internal-float/InternalFloatClient.tsx`
+  - `app/globals.css`
+  - `docs/CODEX_CHANGE_LOG.md`
+- Verification: TypeScript type-check, production build, and whitespace check
+  passed. Source review confirmed that the summary uses the saved user record's
+  `notes` field and hides blank notes.
+- Remaining backend dependency / limitation: A saved holding must have a
+  non-empty `notes` value in the user-scoped API response to display a note.
+  Authenticated live-data browser verification was not available locally.
+
 ## 2026-12-17 - Show management holding notes in suggestions and holder selection
 
 - Area: User Portal -> Internal Float -> Suggested Changes; Operations Portal ->

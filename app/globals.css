@@ -18887,6 +18887,17 @@ html[data-design-b-theme="dark"] .internal-float-tour__actions button.primary {
   overflow-wrap: anywhere;
 }
 
+.internal-float-ranked-note {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0;
+  color: #52647f;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 1400px) {
   .internal-float-waterfall {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -28708,6 +28719,11 @@ html[data-portal-design="b"] .monitor-portal .internal-float-ranked-bars.has-ext
   line-height: 1.25;
 }
 
+html[data-portal-design="b"] .monitor-portal .internal-float-ranked-bars.has-extra .internal-float-ranked-note {
+  grid-column: 1 / -1;
+  grid-row: 3;
+}
+
 html[data-portal-design="b"] .monitor-portal .internal-float-ranked-meter > div {
   height: 12px;
 }
@@ -29262,6 +29278,7 @@ html[data-portal-design="b"][data-design-b-theme="dark"] .monitor-portal .intern
 html[data-portal-design="b"][data-design-b-theme="dark"] .monitor-portal .internal-float-value-legend span,
 html[data-portal-design="b"][data-design-b-theme="dark"] .monitor-portal .internal-float-ranked-bars span,
 html[data-portal-design="b"][data-design-b-theme="dark"] .monitor-portal .internal-float-ranked-bars em,
+html[data-portal-design="b"][data-design-b-theme="dark"] .monitor-portal .internal-float-ranked-note,
 html[data-portal-design="b"][data-design-b-theme="dark"] .monitor-portal .internal-float-edit-modal .internal-float-manual-list label,
 html[data-portal-design="b"][data-design-b-theme="dark"] .monitor-portal .internal-float-edit-modal .internal-float-manual-list .internal-float-checkbox-field,
 html[data-portal-design="b"][data-design-b-theme="dark"] .monitor-portal .internal-float-edit-modal .internal-float-manual-list small,
